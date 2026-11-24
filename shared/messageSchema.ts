@@ -1,5 +1,5 @@
 // JSON Schema for TurnResponse — used by the Worker validator and tests.
-// Draft-07 compatible; validated with Ajv.
+// Draft-07 compatible; validated by the hand-written validator in worker/src/validator.ts.
 
 export const turnResponseSchema = {
   $schema: "http://json-schema.org/draft-07/schema#",

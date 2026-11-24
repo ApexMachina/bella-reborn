@@ -5,7 +5,7 @@
  * Runs the same scripted conversation as worker/src/providers/mock.ts,
  * but entirely in the browser — no network call needed.
  *
- * This file must NOT import anything from /worker (it uses Ajv / Node APIs).
+ * This file must NOT import anything from /worker (it may use Node-only APIs).
  */
 
 import type { TurnRequest, TurnResponse, ConversationTurn } from "../../../shared/types";
