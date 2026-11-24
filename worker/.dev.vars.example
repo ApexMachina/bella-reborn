@@ -1,0 +1,9 @@
+# Copy this file to .dev.vars (which is .gitignored) and fill in one key.
+# .dev.vars is loaded automatically by `wrangler dev`.
+
+LLM_PROVIDER=openai
+
+# Uncomment whichever provider you chose above and add your key.
+# OPENAI_API_KEY=sk-...
+# ANTHROPIC_API_KEY=sk-ant-...
+# GEMINI_API_KEY=AIza...

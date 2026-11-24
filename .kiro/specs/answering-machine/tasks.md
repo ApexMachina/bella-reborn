@@ -83,10 +83,10 @@ Requirement IDs reference `requirements.md`.
 
 ## Phase 7 — Polish and Delivery
 
-- [ ] **T7.1** Accessibility pass: every interactive element has an `aria-label`; caption bar has `role="status" aria-live="polite"`; focus ring visible; tab order logical; test with keyboard-only navigation. *(R1, R6)*
-- [ ] **T7.2** iPhone Safari compatibility pass: test `webkitSpeechRecognition` detection; ensure text-fallback activates on Safari; test `speechSynthesis` voice selection; fix any CSS that breaks on mobile viewport. *(R6)*
-- [ ] **T7.3** Security review: confirm no `ShopConfig`, API key, or message data is logged or sent anywhere outside Worker; confirm CORS policy is not broader than needed; confirm localStorage data contains no PII beyond what the caller provided. *(R6)*
-- [ ] **T7.4** Set up GitHub Actions CI: `vitest run` on push; Wrangler deploy on tag. *(no req — ops)*
-- [ ] **T7.5** Configure GitHub Pages deployment for `/web` dist output. *(R6)*
-- [ ] **T7.6** Write `README.md`: what it is, live URL, one-command local run (`pnpm dev`), environment variable setup for the Worker, section on how Kiro was used. *(R6)*
+- [x] **T7.1** Accessibility pass: every interactive element has an `aria-label`; caption bar has `role="status" aria-live="polite"`; focus ring visible; tab order logical; test with keyboard-only navigation. *(R1, R6)*
+- [x] **T7.2** iPhone Safari compatibility pass: test `webkitSpeechRecognition` detection; ensure text-fallback activates on Safari; test `speechSynthesis` voice selection; fix any CSS that breaks on mobile viewport. *(R6)*
+- [x] **T7.3** Security review: confirm no `ShopConfig`, API key, or message data is logged or sent anywhere outside Worker; confirm CORS policy is not broader than needed; confirm localStorage data contains no PII beyond what the caller provided. *(R6)*
+- [x] **T7.4** Set up GitHub Actions CI: `vitest run` on push; Wrangler deploy on tag. *(no req — ops)*
+- [x] **T7.5** Configure GitHub Pages deployment for `/web` dist output. *(R6)*
+- [x] **T7.6** Write `README.md`: what it is, live URL, one-command local run (`pnpm dev`), environment variable setup for the Worker, section on how Kiro was used. *(R6)*
 - [ ] **T7.7** Final end-to-end smoke test: open the live URL on desktop Chrome and iPhone Safari, complete one call for each of the three sample shops, verify a `MessageRecord` appears in the owner view with all fields populated. *(R1, R2, R3, R4, R5, R6)*

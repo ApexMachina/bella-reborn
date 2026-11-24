@@ -92,3 +92,35 @@ body {
     justify-content: center;
   }
 }
+
+/* Focus ring — visible in all browsers including Safari */
+:focus-visible {
+  outline: 3px solid #80c8ff;
+  outline-offset: 2px;
+}
+
+/* Skip to main content (accessibility) */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.5rem;
+  background: #000;
+  color: #fff;
+  padding: 0.4rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  z-index: 9999;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 0.5rem;
+}
+
+/* Touch targets: Apple HIG recommends at least 44 × 44 pt. */
+@media (pointer: coarse) {
+  button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

@@ -15,9 +15,23 @@ type ErrorCb = (error: string) => void;
 type SilenceCb = () => void;
 
 // Detect availability once at module load.
-export const speechAvailable: boolean =
-  typeof window !== "undefined" &&
-  ("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
+// Safari on iOS ≥ 14.5 exposes webkitSpeechRecognition but not SpeechRecognition.
+// We also confirm the constructor is actually callable (some iOS Safari versions expose
+// the name but throw on construction).
+export const speechAvailable: boolean = (() => {
+  if (typeof window === "undefined") return false;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const ctor = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
+  if (!ctor) return false;
+  try {
+    // A quick sanity-check: attempt construction but immediately abort.
+    const test = new ctor() as SpeechRecognition;
+    test.abort?.();
+    return true;
+  } catch {
+    return false;
+  }
+})();
 
 export interface SpeechIn {
   start(): void;
