@@ -1,0 +1,9 @@
+name = "bella-reborn-worker"
+main = "src/index.ts"
+compatibility_date = "2024-05-24"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+LLM_PROVIDER = "mock"
+# Set real keys in .dev.vars (local) or Worker secrets (production):
+# OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY

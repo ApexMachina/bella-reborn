@@ -7,23 +7,23 @@ Requirement IDs reference `requirements.md`.
 
 ## Phase 0 — Scaffold
 
-- [ ] **T0.1** Initialise the monorepo layout: create `/web`, `/worker`, `/shared`, `/tests` directories; add root `package.json` with workspaces and MIT `LICENSE`. *(no req — foundation)*
-- [ ] **T0.2** Configure Vite in `/web`: `vite.config.ts`, `tsconfig.json`, `index.html` entry point, bare `src/` directory tree matching the module map in design §2. *(R6)*
-- [ ] **T0.3** Configure the Cloudflare Worker project in `/worker`: `wrangler.toml`, `tsconfig.json`, `src/index.ts` stub that returns `200 OK`. *(R6)*
-- [ ] **T0.4** Add Vitest and fast-check to the root dev-dependencies; create `vitest.config.ts`; add `tests/` with a single passing smoke test so CI can run from the start. *(no req — foundation)*
-- [ ] **T0.5** Write shared types in `/shared/types.ts`: `CallState`, `CallEvent`, `TurnRequest`, `TurnResponse`, `TurnIntent`, `Extract`, `MessageRecord`, `ShopConfig`, `Urgency` exactly as specified in design §3–§4. *(R1, R2, R4, R5)*
-- [ ] **T0.6** Write `/shared/messageSchema.ts`: the JSON Schema object for `TurnResponse` from design §5; export it as a named const so both Worker and tests can import it. *(R2)*
+- [x] **T0.1** Initialise the monorepo layout: create `/web`, `/worker`, `/shared`, `/tests` directories; add root `package.json` with workspaces and MIT `LICENSE`. *(no req — foundation)*
+- [x] **T0.2** Configure Vite in `/web`: `vite.config.ts`, `tsconfig.json`, `index.html` entry point, bare `src/` directory tree matching the module map in design §2. *(R6)*
+- [x] **T0.3** Configure the Cloudflare Worker project in `/worker`: `wrangler.toml`, `tsconfig.json`, `src/index.ts` stub that returns `200 OK`. *(R6)*
+- [x] **T0.4** Add Vitest and fast-check to the root dev-dependencies; create `vitest.config.ts`; add `tests/` with a single passing smoke test so CI can run from the start. *(no req — foundation)*
+- [x] **T0.5** Write shared types in `/shared/types.ts`: `CallState`, `CallEvent`, `TurnRequest`, `TurnResponse`, `TurnIntent`, `Extract`, `MessageRecord`, `ShopConfig`, `Urgency` exactly as specified in design §3–§4. *(R1, R2, R4, R5)*
+- [x] **T0.6** Write `/shared/messageSchema.ts`: the JSON Schema object for `TurnResponse` from design §5; export it as a named const so both Worker and tests can import it. *(R2)*
 
 ---
 
 ## Phase 1 — Call State Machine
 
-- [ ] **T1.1** Implement the pure `transition(state, event): CallState` function in `web/src/call/stateMachine.ts`; cover all states and events from design §3; throw on illegal transitions. *(R1)*
-- [ ] **T1.2** Write `tests/stateMachine.test.ts`: unit tests for every legal transition and every illegal one; add the fast-check property test "transition closure" from design §9. *(R1)*
-- [ ] **T1.3** Implement `web/src/call/speechIn.ts`: wrap `SpeechRecognition` / `webkitSpeechRecognition`; expose `start()`, `stop()`, `onResult(cb)`, `onError(cb)`, `onSilence(seconds, cb)`; detect availability and export `speechAvailable: boolean`. *(R1)*
-- [ ] **T1.4** Implement the text-input fallback in `speechIn.ts`: when `speechAvailable` is false, render a `<textarea>` + Submit button that fires `onResult` on submit. *(R1)*
-- [ ] **T1.5** Implement `web/src/call/speechOut.ts`: wrap `speechSynthesis`; expose `speak(text, voiceName?): Promise<void>` that resolves when utterance ends; export `ttsAvailable: boolean`. *(R1)*
-- [ ] **T1.6** Implement `web/src/call/captionBar.ts`: DOM element that shows the latest `role: bella | caller` utterance; updated from `callController`. *(R1)*
+- [x] **T1.1** Implement the pure `transition(state, event): CallState` function in `web/src/call/stateMachine.ts`; cover all states and events from design §3; throw on illegal transitions. *(R1)*
+- [x] **T1.2** Write `tests/stateMachine.test.ts`: unit tests for every legal transition and every illegal one; add the fast-check property test "transition closure" from design §9. *(R1)*
+- [x] **T1.3** Implement `web/src/call/speechIn.ts`: wrap `SpeechRecognition` / `webkitSpeechRecognition`; expose `start()`, `stop()`, `onResult(cb)`, `onError(cb)`, `onSilence(seconds, cb)`; detect availability and export `speechAvailable: boolean`. *(R1)*
+- [x] **T1.4** Implement the text-input fallback in `speechIn.ts`: when `speechAvailable` is false, render a `<textarea>` + Submit button that fires `onResult` on submit. *(R1)*
+- [x] **T1.5** Implement `web/src/call/speechOut.ts`: wrap `speechSynthesis`; expose `speak(text, voiceName?): Promise<void>` that resolves when utterance ends; export `ttsAvailable: boolean`. *(R1)*
+- [x] **T1.6** Implement `web/src/call/captionBar.ts`: DOM element that shows the latest `role: bella | caller` utterance; updated from `callController`. *(R1)*
 
 ---
 

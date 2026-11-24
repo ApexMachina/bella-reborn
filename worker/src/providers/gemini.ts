@@ -1,0 +1,66 @@
+import type { LLMProvider } from "./interface";
+import type { ConversationTurn } from "../../../shared/types";
+
+/**
+ * Google Gemini provider.
+ * Requires GEMINI_API_KEY in the Worker environment.
+ * Uses the generateContent API with gemini-2.5-flash.
+ * Set LLM_PROVIDER=gemini to activate.
+ */
+export class GeminiProvider implements LLMProvider {
+  private apiKey: string;
+  private model: string;
+
+  constructor(apiKey: string, model = "gemini-2.5-flash") {
+    this.apiKey = apiKey;
+    this.model = model;
+  }
+
+  async complete(systemPrompt: string, history: ConversationTurn[]): Promise<string> {
+    // Gemini uses a contents array; system instruction is separate.
+    const contents: { role: string; parts: { text: string }[] }[] = [];
+
+    for (const turn of history) {
+      contents.push({
+        role: turn.role === "bella" ? "model" : "user",
+        parts: [{ text: turn.text }],
+      });
+    }
+
+    // Gemini requires at least one user turn.
+    if (contents.length === 0 || contents[0].role !== "user") {
+      contents.unshift({ role: "user", parts: [{ text: "Hello" }] });
+    }
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent?key=${this.apiKey}`;
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: systemPrompt }],
+        },
+        contents,
+        generationConfig: {
+          temperature: 0.3,
+          maxOutputTokens: 400,
+          responseMimeType: "application/json",
+        },
+      }),
+    });
+
+    if (!response.ok) {
+      const text = await response.text().catch(() => "");
+      throw new Error(`Gemini error ${response.status}: ${text}`);
+    }
+
+    const data = (await response.json()) as {
+      candidates: Array<{
+        content: { parts: Array<{ text: string }> };
+      }>;
+    };
+
+    return data.candidates[0]?.content?.parts[0]?.text ?? "";
+  }
+}

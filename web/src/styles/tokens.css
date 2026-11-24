@@ -1,0 +1,40 @@
+/* Design tokens */
+:root {
+  --color-tan: #c8b48a;
+  --color-tan-dark: #a89060;
+  --color-tan-light: #e0d0b0;
+  --color-plastic-shadow: #6b5a3e;
+  --color-screen-bg: #2a2000;
+  --color-screen-text: #e8d070;
+  --color-led-off: #3a1010;
+  --color-led-on: #ff2222;
+  --color-button-green: #2d7a2d;
+  --color-button-green-hover: #3a9a3a;
+  --color-button-red: #9a2222;
+  --color-button-red-hover: #c02828;
+  --color-cassette: #1a1a2e;
+  --color-cassette-window: #0d0d1a;
+  --font-display: "Courier New", Courier, monospace;
+  --font-body: system-ui, -apple-system, sans-serif;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --shadow-inset: inset 0 2px 6px rgba(0,0,0,0.4);
+  --shadow-raised: 0 4px 12px rgba(0,0,0,0.5);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #2a2a2a;
+  font-family: var(--font-body);
+  color: #f0ede8;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem;
+}

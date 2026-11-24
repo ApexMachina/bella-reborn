@@ -1,0 +1,134 @@
+/* Owner view — message cards */
+
+.owner-view {
+  max-width: 600px;
+  width: 100%;
+  margin: 2rem auto;
+}
+
+.owner-view__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.owner-view__title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--color-tan-light);
+}
+
+.owner-view__back {
+  background: none;
+  border: 1px solid var(--color-tan-dark);
+  border-radius: var(--radius-sm);
+  color: var(--color-tan-light);
+  cursor: pointer;
+  font-size: 0.8rem;
+  padding: 0.3rem 0.8rem;
+}
+
+.owner-view__empty {
+  text-align: center;
+  opacity: 0.5;
+  padding: 3rem 0;
+  font-size: 0.95rem;
+}
+
+.message-card {
+  background: #3a3028;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-raised);
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+
+.message-card--handled {
+  opacity: 0.6;
+}
+
+.message-card__header {
+  background: #2a2018;
+  padding: 0.6rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.message-card__name {
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--color-tan-light);
+}
+
+.message-card__phone {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  color: #aaa;
+}
+
+.message-card__timestamp {
+  font-size: 0.75rem;
+  color: #888;
+  margin-left: auto;
+}
+
+.urgency-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+
+.urgency-badge--low { background: #2a4a2a; color: #88cc88; }
+.urgency-badge--normal { background: #2a3a4a; color: #88aacc; }
+.urgency-badge--urgent { background: #4a2a2a; color: #cc8888; }
+
+.message-card__body {
+  padding: 0.75rem 1rem;
+}
+
+.message-card__reason {
+  font-size: 0.95rem;
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
+}
+
+.message-card__reply {
+  font-size: 0.8rem;
+  color: #aaa;
+  font-style: italic;
+  border-left: 2px solid var(--color-tan-dark);
+  padding-left: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.message-card__actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.message-card__actions button {
+  background: none;
+  border: 1px solid #555;
+  border-radius: var(--radius-sm);
+  color: #ccc;
+  cursor: pointer;
+  font-size: 0.8rem;
+  padding: 0.25rem 0.65rem;
+  transition: background 0.15s;
+}
+
+.message-card__actions button:hover {
+  background: rgba(255,255,255,0.08);
+}
+
+.message-card__actions .btn-delete:hover {
+  border-color: var(--color-button-red);
+  color: #ff9999;
+}
