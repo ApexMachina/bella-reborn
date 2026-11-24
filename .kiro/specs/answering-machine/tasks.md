@@ -29,23 +29,23 @@ Requirement IDs reference `requirements.md`.
 
 ## Phase 2 — Worker and LLM Integration
 
-- [ ] **T2.1** Implement `worker/src/providers/interface.ts`: the `LLMProvider` interface with `complete(systemPrompt: string, history: ConversationTurn[]): Promise<string>`. *(R2, R6)*
-- [ ] **T2.2** Implement `worker/src/providers/mock.ts`: a deterministic provider that returns a scripted greeting, asks for name, asks for number, confirms it, and fires `endCall: true`; used in all automated tests. *(R2)*
-- [ ] **T2.3** Implement `worker/src/providers/openai.ts` and `worker/src/providers/anthropic.ts`; select the active provider via the `LLM_PROVIDER` env var in `worker/src/index.ts`. *(R2, R6)*
-- [ ] **T2.4** Implement `worker/src/systemPrompt.ts`: `buildSystemPrompt(shopConfig: ShopConfig): string` that inlines shop config and the `TurnResponse` JSON Schema from design §5. *(R2, R3)*
-- [ ] **T2.5** Implement `worker/src/validator.ts`: parse LLM output as JSON, validate against the schema, retry once on failure, return `TurnResponse` or throw a typed `ParseError`; write `tests/validator.test.ts` with unit + fast-check adversarial tests from design §9. *(R2)*
-- [ ] **T2.6** Implement `worker/src/turn.ts`: the `/api/turn` POST handler; validate `TurnRequest`, call `buildSystemPrompt`, call the LLM provider, validate the response, return JSON; return typed HTTP errors per design §6. *(R2, R6)*
-- [ ] **T2.7** Wire CORS and routing in `worker/src/index.ts`; ensure `OPTIONS` pre-flight returns `200` with correct headers. *(R6)*
+- [x] **T2.1** Implement `worker/src/providers/interface.ts`: the `LLMProvider` interface with `complete(systemPrompt: string, history: ConversationTurn[]): Promise<string>`. *(R2, R6)*
+- [x] **T2.2** Implement `worker/src/providers/mock.ts`: a deterministic provider that returns a scripted greeting, asks for name, asks for number, confirms it, and fires `endCall: true`; used in all automated tests. *(R2)*
+- [x] **T2.3** Implement `worker/src/providers/openai.ts` and `worker/src/providers/anthropic.ts`; select the active provider via the `LLM_PROVIDER` env var in `worker/src/index.ts`. *(R2, R6)*
+- [x] **T2.4** Implement `worker/src/systemPrompt.ts`: `buildSystemPrompt(shopConfig: ShopConfig): string` that inlines shop config and the `TurnResponse` JSON Schema from design §5. *(R2, R3)*
+- [x] **T2.5** Implement `worker/src/validator.ts`: parse LLM output as JSON, validate against the schema, retry once on failure, return `TurnResponse` or throw a typed `ParseError`; write `tests/validator.test.ts` with unit + fast-check adversarial tests from design §9. *(R2)*
+- [x] **T2.6** Implement `worker/src/turn.ts`: the `/api/turn` POST handler; validate `TurnRequest`, call `buildSystemPrompt`, call the LLM provider, validate the response, return JSON; return typed HTTP errors per design §6. *(R2, R6)*
+- [x] **T2.7** Wire CORS and routing in `worker/src/index.ts`; ensure `OPTIONS` pre-flight returns `200` with correct headers. *(R6)*
 
 ---
 
 ## Phase 3 — Call Controller
 
-- [ ] **T3.1** Implement `web/src/call/apiClient.ts`: `postTurn(req: TurnRequest): Promise<TurnResponse>`; map HTTP errors and network failures to `TURN_ERROR` per design §7; write `tests/apiClient.test.ts`. *(R2)*
-- [ ] **T3.2** Implement `web/src/call/callController.ts`: instantiate state machine, speech in/out, silence timers, 95 s hard-timeout; wire all events through `transition()`; dispatch `CallEvent`s and execute side effects per design §3. *(R1, R2, R3)*
-- [ ] **T3.3** Add silence-timer behaviour: 8 s prompt on first silence, polite farewell on second silence; ensure the fast-check silence timer property test from design §9 passes. *(R1)*
-- [ ] **T3.4** Add the out-of-scope guard in `callController.ts`: when `TurnResponse.intent === "out_of_scope"`, speak the canned "the owner will follow up" line without ending the call. *(R3)*
-- [ ] **T3.5** Add the `confirming_number` flow: when `intent === "confirming_number"`, transition to `confirming`; on "yes" continue, on correction re-enter `listening` with a re-ask. *(R2)*
+- [x] **T3.1** Implement `web/src/call/apiClient.ts`: `postTurn(req: TurnRequest): Promise<TurnResponse>`; map HTTP errors and network failures to `TURN_ERROR` per design §7; write `tests/apiClient.test.ts`. *(R2)*
+- [x] **T3.2** Implement `web/src/call/callController.ts`: instantiate state machine, speech in/out, silence timers, 95 s hard-timeout; wire all events through `transition()`; dispatch `CallEvent`s and execute side effects per design §3. *(R1, R2, R3)*
+- [x] **T3.3** Add silence-timer behaviour: 8 s prompt on first silence, polite farewell on second silence; ensure the fast-check silence timer property test from design §9 passes. *(R1)*
+- [x] **T3.4** Add the out-of-scope guard in `callController.ts`: when `TurnResponse.intent === "out_of_scope"`, speak the canned "the owner will follow up" line without ending the call. *(R3)*
+- [x] **T3.5** Add the `confirming_number` flow: when `intent === "confirming_number"`, transition to `confirming`; on "yes" continue, on correction re-enter `listening` with a re-ask. *(R2)*
 
 ---
 
@@ -68,14 +68,14 @@ Requirement IDs reference `requirements.md`.
 - [ ] **T5.3** Add the Play function: when owner clicks Play on a card, `speechSynthesis` speaks a one-line summary (name + reason). *(R4)*
 - [ ] **T5.4** Implement mark-handled: sets `handled: true` on the record, persists to localStorage, removes the LED blink if no unhandled messages remain. *(R4)*
 - [ ] **T5.5** Implement delete: removes the record from localStorage with a confirmation prompt; updates the counter. *(R4)*
-- [ ] **T5.6** Write `tests/messageExtractor.test.ts`: mapping + fast-check round-trip fidelity tests from design §9. *(R2)*
+- [x] **T5.6** Write `tests/messageExtractor.test.ts`: mapping + fast-check round-trip fidelity tests from design §9. *(R2)*
 
 ---
 
 ## Phase 6 — Settings
 
-- [ ] **T6.1** Implement `web/src/settings/sampleShops.ts`: three `ShopConfig` presets (auto repair, hair salon, feed store) from design §8. *(R5)*
-- [ ] **T6.2** Write `tests/sampleShops.test.ts`: each preset is a valid `ShopConfig`; loading a preset and running a scripted two-turn call with the mock provider produces a `MessageRecord` with all required fields. *(R5)*
+- [x] **T6.1** Implement `web/src/settings/sampleShops.ts`: three `ShopConfig` presets (auto repair, hair salon, feed store) from design §8. *(R5)*
+- [x] **T6.2** Write `tests/sampleShops.test.ts`: each preset is a valid `ShopConfig`; loading a preset and running a scripted two-turn call with the mock provider produces a `MessageRecord` with all required fields. *(R5)*
 - [ ] **T6.3** Implement `web/src/settings/settingsDrawer.ts`: slide-out drawer with form fields for name, hours, services (comma-separated), greeting; Save writes to `bella.shop`; Cancel discards; "Load this shop" buttons for each preset. *(R5)*
 - [ ] **T6.4** Ensure `callController.ts` reads `ShopConfig` from localStorage at the start of each call (not at page load), so a settings change before the next call takes effect. *(R5)*
 
