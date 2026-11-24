@@ -2,22 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Bella — the answering machine reborn. Your small shop never misses a call again." />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Bella — Answering Machine Reborn</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📼</text></svg>" />
-    <link rel="stylesheet" href="/src/styles/tokens.css" />
-    <link rel="stylesheet" href="/src/styles/machine.css" />
-    <link rel="stylesheet" href="/src/styles/owner.css" />
-    <link rel="stylesheet" href="/src/styles/settings.css" />
   </head>
   <body>
     <div id="app">
-      <!-- Machine shell is rendered by MachineUI.ts -->
       <div id="machine-shell"></div>
-      <!-- Owner view rendered by ownerView.ts -->
       <div id="owner-view" hidden></div>
-      <!-- Settings drawer rendered by settingsDrawer.ts -->
       <div id="settings-drawer" hidden></div>
     </div>
     <script type="module" src="/src/main.ts"></script>

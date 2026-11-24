@@ -1,18 +1,46 @@
-/* Settings drawer */
+/* Settings drawer — slides in from the right */
 
-.settings-drawer {
+#settings-drawer {
   position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+}
+
+#settings-drawer:not([style*="display: none"]) {
+  pointer-events: auto;
+}
+
+/* Semi-transparent backdrop */
+#settings-drawer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0);
+  transition: background 0.3s;
+  pointer-events: none;
+}
+
+#settings-drawer .settings-drawer--open ~ * {
+  /* not used here, backdrop via JS class */
+}
+
+/* The panel itself */
+.settings-drawer {
+  position: absolute;
   top: 0;
   right: 0;
   height: 100%;
-  width: min(400px, 100vw);
-  background: #1e1a14;
-  box-shadow: -4px 0 24px rgba(0,0,0,0.6);
-  z-index: 100;
+  width: min(380px, 100vw);
+  background: #1c1810;
+  box-shadow: -4px 0 32px rgba(0,0,0,0.7);
   transform: translateX(100%);
-  transition: transform 0.3s ease;
+  transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
   overflow-y: auto;
-  padding: 1.5rem;
+  -webkit-overflow-scrolling: touch;
+  padding: 1.25rem;
+  /* Ensure it's above the backdrop */
+  z-index: 201;
 }
 
 .settings-drawer--open {
@@ -23,50 +51,68 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
 }
 
 .settings-drawer__title {
   font-size: 1.1rem;
   font-weight: 600;
   color: var(--color-tan-light);
+  margin: 0;
 }
 
 .settings-drawer__close {
   background: none;
   border: none;
   color: #aaa;
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   cursor: pointer;
   line-height: 1;
-  padding: 0.2rem;
+  padding: 0.3rem;
+  border-radius: var(--radius-xs);
+  transition: color 0.12s;
+}
+
+.settings-drawer__close:hover {
+  color: var(--color-tan-light);
+}
+
+.settings-drawer__close:focus-visible {
+  outline: 2px solid var(--color-tan-light);
+  outline-offset: 2px;
 }
 
 .settings-drawer label {
   display: block;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: #aaa;
-  margin-bottom: 0.25rem;
-  margin-top: 0.75rem;
+  margin: 0.9rem 0 0.25rem;
 }
 
-.settings-drawer input,
-.settings-drawer textarea {
+.settings-drawer label:first-of-type {
+  margin-top: 0;
+}
+
+.settings-drawer input {
   width: 100%;
-  background: #2a2418;
+  background: #2a2214;
   border: 1px solid #444;
   border-radius: var(--radius-sm);
   color: #f0ede8;
   font-size: 0.9rem;
-  padding: 0.4rem 0.6rem;
+  padding: 0.42rem 0.65rem;
   font-family: var(--font-body);
+  transition: border-color 0.12s;
+  /* iOS Safari font size fix — prevents auto-zoom */
+  font-size: max(16px, 0.9rem);
 }
 
-.settings-drawer textarea {
-  resize: vertical;
-  min-height: 60px;
+.settings-drawer input:focus {
+  outline: none;
+  border-color: var(--color-tan);
 }
 
+/* Action buttons */
 .settings-drawer__actions {
   display: flex;
   gap: 0.75rem;
@@ -75,10 +121,11 @@
 
 .settings-drawer__actions button {
   flex: 1;
-  padding: 0.5rem;
+  padding: 0.52rem;
   border-radius: var(--radius-sm);
   font-size: 0.9rem;
   cursor: pointer;
+  transition: background 0.12s;
 }
 
 .btn-save {
@@ -87,42 +134,67 @@
   border: none;
 }
 
+.btn-save:hover {
+  background: var(--color-button-green-hover);
+}
+
+.btn-save:focus-visible {
+  outline: 2px solid #80f080;
+  outline-offset: 2px;
+}
+
 .btn-cancel {
   background: none;
   border: 1px solid #555;
   color: #ccc;
 }
 
+.btn-cancel:hover {
+  background: rgba(255,255,255,0.07);
+}
+
+.btn-cancel:focus-visible {
+  outline: 2px solid var(--color-tan-light);
+  outline-offset: 2px;
+}
+
+/* Presets section */
 .settings-drawer__presets {
   margin-top: 1.5rem;
-  border-top: 1px solid #333;
+  border-top: 1px solid #2e2820;
   padding-top: 1rem;
 }
 
 .settings-drawer__presets h3 {
-  font-size: 0.85rem;
-  color: #888;
+  font-size: 0.75rem;
+  color: #777;
   font-weight: 400;
   margin: 0 0 0.75rem;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
 }
 
 .preset-btn {
   display: block;
   width: 100%;
-  background: #2a2418;
-  border: 1px solid #444;
+  background: #2a2214;
+  border: 1px solid #3a3020;
   border-radius: var(--radius-sm);
   color: var(--color-tan-light);
   cursor: pointer;
   font-size: 0.85rem;
   margin-bottom: 0.5rem;
-  padding: 0.4rem 0.75rem;
+  padding: 0.42rem 0.75rem;
   text-align: left;
-  transition: background 0.15s;
+  transition: background 0.12s, border-color 0.12s;
 }
 
 .preset-btn:hover {
-  background: #3a3428;
+  background: #3a3020;
+  border-color: var(--color-tan-dark);
+}
+
+.preset-btn:focus-visible {
+  outline: 2px solid var(--color-tan-light);
+  outline-offset: 2px;
 }

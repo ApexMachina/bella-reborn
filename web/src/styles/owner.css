@@ -1,9 +1,13 @@
 /* Owner view — message cards */
 
-.owner-view {
-  max-width: 600px;
+#owner-view {
   width: 100%;
-  margin: 2rem auto;
+  max-width: 580px;
+}
+
+.owner-view {
+  width: 100%;
+  padding: 0.5rem 0 2rem;
 }
 
 .owner-view__header {
@@ -11,12 +15,15 @@
   align-items: baseline;
   justify-content: space-between;
   margin-bottom: 1.25rem;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 .owner-view__title {
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   font-weight: 600;
   color: var(--color-tan-light);
+  margin: 0;
 }
 
 .owner-view__back {
@@ -25,8 +32,18 @@
   border-radius: var(--radius-sm);
   color: var(--color-tan-light);
   cursor: pointer;
-  font-size: 0.8rem;
-  padding: 0.3rem 0.8rem;
+  font-size: 0.82rem;
+  padding: 0.3rem 0.9rem;
+  transition: background 0.15s;
+}
+
+.owner-view__back:hover {
+  background: rgba(255,255,255,0.07);
+}
+
+.owner-view__back:focus-visible {
+  outline: 2px solid var(--color-tan-light);
+  outline-offset: 2px;
 }
 
 .owner-view__empty {
@@ -36,24 +53,27 @@
   font-size: 0.95rem;
 }
 
+/* ---- Message card ---------------------------------------- */
+
 .message-card {
   background: #3a3028;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-raised);
-  margin-bottom: 1rem;
+  margin-bottom: 0.9rem;
   overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.05);
 }
 
 .message-card--handled {
-  opacity: 0.6;
+  opacity: 0.55;
 }
 
 .message-card__header {
   background: #2a2018;
-  padding: 0.6rem 1rem;
+  padding: 0.55rem 0.9rem;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.6rem;
   flex-wrap: wrap;
 }
 
@@ -65,70 +85,110 @@
 
 .message-card__phone {
   font-family: var(--font-display);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: #aaa;
+  letter-spacing: 0.03em;
 }
 
 .message-card__timestamp {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: #888;
   margin-left: auto;
+  white-space: nowrap;
 }
 
+/* ---- Urgency badge --------------------------------------- */
+
 .urgency-badge {
-  font-size: 0.65rem;
+  font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
+  flex-shrink: 0;
 }
 
-.urgency-badge--low { background: #2a4a2a; color: #88cc88; }
-.urgency-badge--normal { background: #2a3a4a; color: #88aacc; }
-.urgency-badge--urgent { background: #4a2a2a; color: #cc8888; }
+.urgency-badge--low    { background: #1e3a1e; color: #88cc88; }
+.urgency-badge--normal { background: #1e2e3a; color: #88aacc; }
+.urgency-badge--urgent { background: #3a1e1e; color: #cc8888; }
+
+/* ---- Card body ------------------------------------------- */
 
 .message-card__body {
-  padding: 0.75rem 1rem;
+  padding: 0.7rem 0.9rem 0.6rem;
 }
 
 .message-card__reason {
-  font-size: 0.95rem;
-  margin-bottom: 0.5rem;
-  line-height: 1.4;
+  font-size: 0.93rem;
+  margin: 0 0 0.45rem;
+  line-height: 1.45;
+  color: #e8e0d0;
 }
 
 .message-card__reply {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: #aaa;
   font-style: italic;
   border-left: 2px solid var(--color-tan-dark);
   padding-left: 0.6rem;
-  margin-bottom: 0.75rem;
+  margin: 0 0 0.6rem;
+  line-height: 1.4;
 }
+
+.message-card__handled-badge {
+  font-size: 0.75rem;
+  color: #88cc88;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid #2a4a2a;
+  border-radius: var(--radius-xs);
+}
+
+/* ---- Card action buttons --------------------------------- */
 
 .message-card__actions {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.45rem;
   flex-wrap: wrap;
+  align-items: center;
 }
 
 .message-card__actions button {
   background: none;
   border: 1px solid #555;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   color: #ccc;
   cursor: pointer;
-  font-size: 0.8rem;
-  padding: 0.25rem 0.65rem;
-  transition: background 0.15s;
+  font-size: 0.78rem;
+  padding: 0.22rem 0.6rem;
+  transition: background 0.12s, border-color 0.12s;
 }
 
 .message-card__actions button:hover {
-  background: rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.09);
+}
+
+.message-card__actions button:focus-visible {
+  outline: 2px solid var(--color-tan-light);
+  outline-offset: 1px;
 }
 
 .message-card__actions .btn-delete:hover {
-  border-color: var(--color-button-red);
+  border-color: var(--color-button-red-light);
   color: #ff9999;
+}
+
+.message-card__actions .btn-mark:hover {
+  border-color: #88cc88;
+  color: #88cc88;
+}
+
+/* Mobile */
+@media (max-width: 420px) {
+  .message-card__header {
+    padding: 0.5rem 0.75rem;
+  }
+  .message-card__body {
+    padding: 0.6rem 0.75rem 0.5rem;
+  }
 }

@@ -15,6 +15,7 @@ import { transition } from "./stateMachine";
 import { createSpeechIn } from "./speechIn";
 import { createSpeechOut } from "./speechOut";
 import { postTurn } from "./apiClient";
+import { buildMessageRecord } from "../owner/messageExtractor";
 import type { CaptionBar } from "./captionBar";
 import type {
   CallState,
@@ -24,6 +25,9 @@ import type {
   ConversationTurn,
   ShopConfig,
 } from "../../../shared/types";
+
+/** Signature matching both postTurn() and mockPostTurn(). */
+export type PostTurnFn = (req: TurnRequest, workerUrl?: string) => Promise<TurnResponse>;
 
 // ---------------------------------------------------------------------------
 // Public interface
@@ -40,6 +44,11 @@ export interface CallControllerOptions {
   workerUrl?: string;
   /** Loads shop config on demand; called at the start of each call. */
   getShopConfig?: () => ShopConfig;
+  /**
+   * Override the postTurn function. When provided (e.g. with mockPostTurn),
+   * the workerUrl is ignored and no network call is made.
+   */
+  postTurnFn?: PostTurnFn;
 }
 
 export interface CallController {
@@ -88,7 +97,11 @@ export function createCallController(options: CallControllerOptions = {}): CallC
     speechContainer,
     workerUrl = "/api/turn",
     getShopConfig,
+    postTurnFn,
   } = options;
+
+  // Use the injected postTurnFn if provided, otherwise use the real API client.
+  const callPostTurn = postTurnFn ?? postTurn;
 
   let currentState: CallState = "idle";
   let shopConfig: ShopConfig = DEFAULT_SHOP_CONFIG;
@@ -160,7 +173,7 @@ export function createCallController(options: CallControllerOptions = {}): CallC
 
       case "greeting": {
         const greeting = shopConfig.greeting || "Thank you for calling!";
-        const bellaText = `${greeting} I'm Bella, the digital receptionist. How can I help you today?`;
+        const bellaText = `${greeting} I'm Bella, the AI receptionist for ${shopConfig.name}. How can I help you today?`;
         await bellaSpeak(bellaText);
         dispatch({ type: "SPEECH_END" });
         break;
@@ -183,8 +196,9 @@ export function createCallController(options: CallControllerOptions = {}): CallC
         break;
 
       case "speaking": {
-        // Determine what to say based on what triggered the speaking state.
-        let textToSpeak = lastBellaSpeech;
+        // When triggered by TURN_OK, speech was already played in callWorker()
+        // before the dispatch — do not double-speak.
+        let textToSpeak: string | null = null;
         let nextState: "listening" | "ended" = "listening";
 
         if (event.type === "TURN_ERROR") {
@@ -197,9 +211,11 @@ export function createCallController(options: CallControllerOptions = {}): CallC
             nextState = "ended";
           }
         }
-        // If TURN_OK arrived, lastBellaSpeech was already set in callWorker().
+        // TURN_OK: speech was already played in callWorker(); just advance.
 
-        await bellaSpeak(textToSpeak);
+        if (textToSpeak !== null) {
+          await bellaSpeak(textToSpeak);
+        }
         dispatch({ type: "SPEECH_END", next: nextState });
         break;
       }
@@ -236,7 +252,7 @@ export function createCallController(options: CallControllerOptions = {}): CallC
 
     let response: TurnResponse;
     try {
-      response = await postTurn(req, workerUrl);
+      response = await callPostTurn(req, workerUrl);
     } catch {
       dispatch({ type: "TURN_ERROR" });
       return;
@@ -245,6 +261,11 @@ export function createCallController(options: CallControllerOptions = {}): CallC
     // Add Bella's reply to history.
     history.push({ role: "bella", text: response.bellaText });
     lastBellaSpeech = response.bellaText;
+
+    // Update running extract with any new fields from this turn.
+    if (response.extract) {
+      Object.assign(lastExtract, response.extract);
+    }
 
     // Speak immediately here (before dispatching state change) so the
     // caption and speech start before we're in the new state.
@@ -318,26 +339,10 @@ export function createCallController(options: CallControllerOptions = {}): CallC
   // Message persistence
   // -------------------------------------------------------------------------
   function saveMessage(): void {
-    // Pull the last extract from the last TURN_OK response in history.
-    // We reconstruct it from history since we don't track the full extract separately.
-    // The owner view reads from localStorage key "bella.messages".
-    const lastBellaTurn = [...history].reverse().find((t) => t.role === "bella");
-    if (!lastBellaTurn) return; // No conversation happened.
+    // Don't save if no conversation actually happened.
+    if (history.length === 0) return;
 
-    // Build a minimal MessageRecord from what we know.
-    // The full extract is embedded in the Worker response; for localStorage we
-    // store the final extract from the last TURN_OK we tracked.
-    const record = {
-      id: crypto.randomUUID(),
-      timestamp: new Date().toISOString(),
-      callerName: lastExtract.callerName ?? "Unknown",
-      phone: lastExtract.phone ?? "",
-      reason: lastExtract.reason ?? "",
-      urgency: lastExtract.urgency ?? "normal",
-      suggestedReply: lastExtract.suggestedReply ?? "",
-      transcript: [...history],
-      handled: false,
-    };
+    const record = buildMessageRecord(lastExtract, [...history]);
 
     try {
       const existing = JSON.parse(localStorage.getItem("bella.messages") ?? "[]");

@@ -51,23 +51,23 @@ Requirement IDs reference `requirements.md`.
 
 ## Phase 4 — Machine UI
 
-- [ ] **T4.1** Build the skeuomorphic machine shell in `web/src/styles/machine.css`: tan plastic body, bevelled edges, screen area, button area — CSS only, no image assets. *(R4, R6)*
-- [ ] **T4.2** Add the seven-segment message counter in `machine.css` and `MachineUI.ts`: renders `bella.messages.length` unhandled messages; updates on storage event. *(R4)*
-- [ ] **T4.3** Add the blinking red LED in `MachineUI.ts` and `animations.ts`: blinks when `bella.messages` contains any `handled: false` record; stops when owner opens the owner view. *(R4)*
-- [ ] **T4.4** Add the cassette and rewind animation in `animations.ts`: cassette spools spin during a call; on `ended` trigger a 2 s rewind animation then stop. *(R4)*
-- [ ] **T4.5** Wire the big green call button: `CALL_PRESSED` event → `callController.start()`; disable during active call; re-enable on `ended`. Keyboard accessible (`Enter` / `Space`). *(R1, R6)*
-- [ ] **T4.6** Wire the hang-up button: fires `ended` from any active state; Bella says a brief goodbye before the state fully transitions. Keyboard accessible. *(R1)*
-- [ ] **T4.7** Show the caption bar during active calls; hide it in `idle` and `ended`. *(R1)*
+- [x] **T4.1** Build the skeuomorphic machine shell in `web/src/styles/machine.css`: tan plastic body, bevelled edges, screen area, button area — CSS only, no image assets. *(R4, R6)*
+- [x] **T4.2** Add the seven-segment message counter in `machine.css` and `MachineUI.ts`: renders `bella.messages.length` unhandled messages; updates on storage event. *(R4)*
+- [x] **T4.3** Add the blinking red LED in `MachineUI.ts` and `animations.ts`: blinks when `bella.messages` contains any `handled: false` record; stops when owner opens the owner view. *(R4)*
+- [x] **T4.4** Add the cassette and rewind animation in `animations.ts`: cassette spools spin during a call; on `ended` trigger a 2 s rewind animation then stop. *(R4)*
+- [x] **T4.5** Wire the big green call button: `CALL_PRESSED` event → `callController.start()`; disable during active call; re-enable on `ended`. Keyboard accessible (`Enter` / `Space`). *(R1, R6)*
+- [x] **T4.6** Wire the hang-up button: fires `ended` from any active state; Bella says a brief goodbye before the state fully transitions. Keyboard accessible. *(R1)*
+- [x] **T4.7** Show the caption bar during active calls; hide it in `idle` and `ended`. *(R1)*
 
 ---
 
 ## Phase 5 — Owner View
 
-- [ ] **T5.1** Implement `web/src/owner/messageCard.ts`: renders one `MessageRecord` as a card showing caller name, phone, reason, urgency badge, suggested reply, timestamp; "Mark handled" and "Delete" buttons. *(R4)*
-- [ ] **T5.2** Implement `web/src/owner/ownerView.ts`: reads `bella.messages` from localStorage; renders cards newest-first; listens for `storage` events to refresh without reload. *(R4)*
-- [ ] **T5.3** Add the Play function: when owner clicks Play on a card, `speechSynthesis` speaks a one-line summary (name + reason). *(R4)*
-- [ ] **T5.4** Implement mark-handled: sets `handled: true` on the record, persists to localStorage, removes the LED blink if no unhandled messages remain. *(R4)*
-- [ ] **T5.5** Implement delete: removes the record from localStorage with a confirmation prompt; updates the counter. *(R4)*
+- [x] **T5.1** Implement `web/src/owner/messageCard.ts`: renders one `MessageRecord` as a card showing caller name, phone, reason, urgency badge, suggested reply, timestamp; "Mark handled" and "Delete" buttons. *(R4)*
+- [x] **T5.2** Implement `web/src/owner/ownerView.ts`: reads `bella.messages` from localStorage; renders cards newest-first; listens for `storage` events to refresh without reload. *(R4)*
+- [x] **T5.3** Add the Play function: when owner clicks Play on a card, `speechSynthesis` speaks a one-line summary (name + reason). *(R4)*
+- [x] **T5.4** Implement mark-handled: sets `handled: true` on the record, persists to localStorage, removes the LED blink if no unhandled messages remain. *(R4)*
+- [x] **T5.5** Implement delete: removes the record from localStorage with a confirmation prompt; updates the counter. *(R4)*
 - [x] **T5.6** Write `tests/messageExtractor.test.ts`: mapping + fast-check round-trip fidelity tests from design §9. *(R2)*
 
 ---
@@ -76,8 +76,8 @@ Requirement IDs reference `requirements.md`.
 
 - [x] **T6.1** Implement `web/src/settings/sampleShops.ts`: three `ShopConfig` presets (auto repair, hair salon, feed store) from design §8. *(R5)*
 - [x] **T6.2** Write `tests/sampleShops.test.ts`: each preset is a valid `ShopConfig`; loading a preset and running a scripted two-turn call with the mock provider produces a `MessageRecord` with all required fields. *(R5)*
-- [ ] **T6.3** Implement `web/src/settings/settingsDrawer.ts`: slide-out drawer with form fields for name, hours, services (comma-separated), greeting; Save writes to `bella.shop`; Cancel discards; "Load this shop" buttons for each preset. *(R5)*
-- [ ] **T6.4** Ensure `callController.ts` reads `ShopConfig` from localStorage at the start of each call (not at page load), so a settings change before the next call takes effect. *(R5)*
+- [x] **T6.3** Implement `web/src/settings/settingsDrawer.ts`: slide-out drawer with form fields for name, hours, services (comma-separated), greeting; Save writes to `bella.shop`; Cancel discards; "Load this shop" buttons for each preset. *(R5)*
+- [x] **T6.4** Ensure `callController.ts` reads `ShopConfig` from localStorage at the start of each call (not at page load), so a settings change before the next call takes effect. *(R5)*
 
 ---
 
