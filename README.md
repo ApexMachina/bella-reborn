@@ -4,7 +4,7 @@
 
 **Live demo:** https://bella-reborn.dojostudios.workers.dev (no sign-in, runs on a free Cloudflare Worker with Gemini)
 
-**Demo video:** DEMO_VIDEO_URL
+**Demo video:** https://youtu.be/SUHL0oADVzM
 
 Built with [Kiro](https://kiro.dev) for Kiroween 2026, Resurrection category. See [KIRO.md](KIRO.md) for exactly how.
 
