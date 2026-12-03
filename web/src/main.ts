@@ -58,6 +58,18 @@ settingsEl.style.display = "none";
 // -------------------------------------------------------------------------
 const settingsDrawer = createSettingsDrawer(settingsEl);
 
+// Hide the drawer host again after it closes so it stops catching clicks.
+const drawerPanel = settingsEl.querySelector<HTMLElement>(".settings-drawer");
+if (drawerPanel) {
+  new MutationObserver(() => {
+    if (!drawerPanel.classList.contains("settings-drawer--open")) {
+      setTimeout(() => {
+        if (!settingsDrawer.isOpen) settingsEl.style.display = "none";
+      }, 300);
+    }
+  }).observe(drawerPanel, { attributes: true, attributeFilter: ["class"] });
+}
+
 // -------------------------------------------------------------------------
 // Owner view
 // -------------------------------------------------------------------------
@@ -88,7 +100,9 @@ const machineUI = createMachineUI(machineShell, {
     ownerView.show();
   },
   onSettings() {
-    settingsDrawer.open();
+    // The drawer's host starts as display:none; show it before opening.
+    settingsEl.style.display = "";
+    requestAnimationFrame(() => settingsDrawer.open());
   },
 });
 

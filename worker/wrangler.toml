@@ -3,7 +3,10 @@ main = "src/index.ts"
 compatibility_date = "2024-05-24"
 compatibility_flags = ["nodejs_compat"]
 
+# The built frontend is embedded into the Worker by scripts/embed-static.mjs
+# (npm run deploy), so one URL serves both the app and /api/turn.
+
 [vars]
-LLM_PROVIDER = "mock"
+LLM_PROVIDER = "gemini"
 # Set real keys in .dev.vars (local) or Worker secrets (production):
 # OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY

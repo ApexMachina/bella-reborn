@@ -4,14 +4,14 @@ import type { ConversationTurn } from "../../../shared/types";
 /**
  * Google Gemini provider.
  * Requires GEMINI_API_KEY in the Worker environment.
- * Uses the generateContent API with gemini-2.5-flash.
+ * Uses the generateContent API with gemini-3.5-flash-lite (free tier).
  * Set LLM_PROVIDER=gemini to activate.
  */
 export class GeminiProvider implements LLMProvider {
   private apiKey: string;
   private model: string;
 
-  constructor(apiKey: string, model = "gemini-2.5-flash") {
+  constructor(apiKey: string, model = "gemini-3.5-flash-lite") {
     this.apiKey = apiKey;
     this.model = model;
   }
@@ -32,11 +32,11 @@ export class GeminiProvider implements LLMProvider {
       contents.unshift({ role: "user", parts: [{ text: "Hello" }] });
     }
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent?key=${this.apiKey}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent`;
 
     const response = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-goog-api-key": this.apiKey },
       body: JSON.stringify({
         systemInstruction: {
           parts: [{ text: systemPrompt }],
@@ -57,10 +57,11 @@ export class GeminiProvider implements LLMProvider {
 
     const data = (await response.json()) as {
       candidates: Array<{
-        content: { parts: Array<{ text: string }> };
+        content: { parts: Array<{ text?: string; thought?: boolean }> };
       }>;
     };
 
-    return data.candidates[0]?.content?.parts[0]?.text ?? "";
+    const parts = data.candidates?.[0]?.content?.parts ?? [];
+    return parts.filter((p) => !p.thought && p.text).map((p) => p.text).join("");
   }
 }

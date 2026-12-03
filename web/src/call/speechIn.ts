@@ -157,6 +157,7 @@ function createTextFallback(container: HTMLElement): SpeechIn {
 
   wrapper.appendChild(textarea);
   wrapper.appendChild(button);
+  wrapper.style.display = "none"; // shown only while Bella is listening
   container.appendChild(wrapper);
 
   function resetSilenceTimer() {

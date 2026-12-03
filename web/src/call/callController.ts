@@ -174,6 +174,8 @@ export function createCallController(options: CallControllerOptions = {}): CallC
       case "greeting": {
         const greeting = shopConfig.greeting || "Thank you for calling!";
         const bellaText = `${greeting} I'm Bella, the AI receptionist for ${shopConfig.name}. How can I help you today?`;
+        // Record the greeting so the LLM knows it has already greeted the caller.
+        history.push({ role: "bella", text: bellaText });
         await bellaSpeak(bellaText);
         dispatch({ type: "SPEECH_END" });
         break;
@@ -340,7 +342,7 @@ export function createCallController(options: CallControllerOptions = {}): CallC
   // -------------------------------------------------------------------------
   function saveMessage(): void {
     // Don't save if no conversation actually happened.
-    if (history.length === 0) return;
+    if (!history.some((t) => t.role === "caller")) return; // nothing said yet
 
     const record = buildMessageRecord(lastExtract, [...history]);
 

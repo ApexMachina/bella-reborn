@@ -2,7 +2,11 @@
 
 > The 1990s answering machine, resurrected. Bella answers your small shop's calls, has a real conversation, takes a useful message, and hands you a clean summary.
 
-**Live demo:** LIVE_URL_TBD
+**Live demo:** https://bella-reborn.dojostudios.workers.dev (no sign-in, runs on a free Cloudflare Worker with Gemini)
+
+**Demo video:** DEMO_VIDEO_URL
+
+Built with [Kiro](https://kiro.dev) for Kiroween 2026, Resurrection category. See [KIRO.md](KIRO.md) for exactly how.
 
 ---
 
@@ -35,7 +39,7 @@ No real phone number required. It runs entirely in the browser using the Web Spe
 ### Frontend only (browser mock, no backend needed)
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/bella-reborn
+git clone https://github.com/ApexMachina/bella-reborn
 cd bella-reborn
 npm install
 npm run dev        # → http://localhost:5173
@@ -48,8 +52,8 @@ The browser mock runs a scripted conversation locally: no API key, no network ca
 1. Copy `worker/.dev.vars.example` to `worker/.dev.vars` and fill in one key:
 
 ```ini
-LLM_PROVIDER=openai
-OPENAI_API_KEY=sk-...
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=your-key-here
 ```
 
 2. In one terminal, start the Worker:
@@ -78,7 +82,7 @@ npm run test:watch
 | Variable | Where | Description |
 |---|---|---|
 | `VITE_WORKER_URL` | Frontend build | URL of the deployed Worker. Leave empty to use the browser mock. |
-| `LLM_PROVIDER` | Worker (`wrangler.toml` or secret) | `openai` \| `anthropic` \| `gemini` \| `mock` |
+| `LLM_PROVIDER` | Worker (`wrangler.toml`) | `gemini` (live default) \| `openai` \| `anthropic` \| `mock` |
 | `OPENAI_API_KEY` | Worker secret | Required when `LLM_PROVIDER=openai` |
 | `ANTHROPIC_API_KEY` | Worker secret | Required when `LLM_PROVIDER=anthropic` |
 | `GEMINI_API_KEY` | Worker secret | Required when `LLM_PROVIDER=gemini` |
@@ -95,7 +99,14 @@ Push to `main`/`master`. The `deploy-pages.yml` workflow builds the Vite app and
 
 Optionally set a repository variable `VITE_WORKER_URL` in GitHub → Settings → Variables → Actions to point the deployed frontend at your Worker.
 
-### Worker → Cloudflare Workers
+### One Worker for app + API (how the live demo runs)
+
+```bash
+npx wrangler secret put GEMINI_API_KEY --config worker/wrangler.toml
+npm run deploy   # builds the app with VITE_WORKER_URL=/api/turn, embeds it in the Worker, deploys
+```
+
+### Worker → Cloudflare Workers (CI)
 
 Push a tag starting with `v` (e.g. `v1.0.0`). The `deploy-worker.yml` workflow runs `wrangler deploy` using two repository secrets:
 
@@ -133,41 +144,16 @@ bella-reborn/
 
 ## How Kiro was used
 
-Bella was built entirely with [Kiro](https://kiro.dev) as a collaborating agent.
+Short version (full write-up in [KIRO.md](KIRO.md)):
 
-### Steering docs
-
-Three workspace steering documents (`.kiro/steering/product.md`, `structure.md`, `tech.md`) were written first and loaded on every agent turn. They told Kiro what Bella does, the directory layout it must follow, and the full tech stack including constraints (zero-cost hosting, no install, works on iPhone). This eliminated entire categories of wrong suggestions — Kiro never proposed React, never suggested a database, and never reached for a paid phone API.
-
-### Requirements → design → tasks spec flow
-
-The `.kiro/specs/answering-machine/` directory holds three linked documents written before any code:
-
-- **`requirements.md`** captures the user-visible behaviour in numbered requirement IDs (R1–R6).
-- **`design.md`** translates requirements into a concrete architecture: an explicit call state machine with eight states, a typed `TurnResponse` JSON Schema, the LLM provider interface, localStorage message format, and the system prompt contract.
-- **`tasks.md`** breaks the design into 44 independently shippable tasks (T0–T7), each tagged with the requirement IDs it satisfies.
-
-Kiro worked through the task list in order. Each task had a clear acceptance condition derived from the design; Kiro implemented the code and confirmed the task before moving on. This kept changes small and reviewable.
-
-### Property-based tests from the spec
-
-The design document called out specific property tests in §9. Kiro generated them verbatim:
-
-- **State machine closure** (`tests/stateMachine.test.ts`): fast-check generates random sequences of events and asserts `transition()` never reaches an undefined state.
-- **Message extractor round-trip** (`tests/messageExtractor.test.ts`): arbitrary `Extract` objects are built, written to a `MessageRecord`, and all required fields are verified present.
-- **Validator adversarial fuzzing** (`tests/validator.test.ts`): arbitrary JSON strings are thrown at the validator; it must never throw uncaught and must always return a typed result or a `ParseError`.
-
-These tests found two bugs during development: the validator retry logic swallowing the wrong error type, and the state machine not handling `CALL_AGAIN` from the `ended` state.
-
-### Agent hooks
-
-`.kiro/hooks/` wires two hooks into the development loop:
-
-- **test-on-change**: runs `vitest run` automatically whenever files in `web/src/`, `worker/src/`, or `shared/` change, so regressions surface immediately.
-- **secret-guard**: scans staged file content for patterns that look like API keys, real phone numbers, or business names from production. It reports violations as a warning before the agent continues.
+- **Kiro CLI**, run in a cloud sandbox and steered from an iPhone.
+- **Steering docs** (`.kiro/steering/`): product, tech constraints ($0, zero install, iPhone Safari, no real data), structure.
+- **Spec-driven**: `requirements.md` (R1–R6, EARS style) → Kiro-generated `design.md` (8-state call machine, JSON contracts) → Kiro-generated `tasks.md` (48 tasks, 8 phases), implemented phase by phase.
+- **Property-based tests** with fast-check from the design's testing section; 126 tests pass.
+- **Agent hooks** (`.kiro/hooks/`): test-on-change and secret-guard.
 
 ---
 
 ## License
 
-MIT © 2024 — See [LICENSE](LICENSE).
+MIT © 2026 Jeremy Alvarado. See [LICENSE](LICENSE).

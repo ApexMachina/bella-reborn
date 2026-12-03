@@ -4,6 +4,7 @@
  * Routes:
  *   OPTIONS *            → CORS pre-flight (200)
  *   POST   /api/turn     → handleTurn
+ *   GET    /, /assets/*  → embedded frontend (static.generated.ts)
  *   *                    → 404
  *
  * Provider selection (LLM_PROVIDER env var):
@@ -19,6 +20,7 @@ import { MockProvider } from "./providers/mock";
 import { OpenAIProvider } from "./providers/openai";
 import { AnthropicProvider } from "./providers/anthropic";
 import { GeminiProvider } from "./providers/gemini";
+import { STATIC_FILES } from "./static.generated";
 
 // Cloudflare Worker environment bindings.
 interface Env {
@@ -95,6 +97,21 @@ export default {
         );
       }
       return handleTurn(request, provider);
+    }
+
+    // GET → embedded frontend (built by `npm run build:worker`).
+    if (request.method === "GET" || request.method === "HEAD") {
+      const path = url.pathname === "/" ? "/index.html" : url.pathname;
+      const file = STATIC_FILES[path];
+      if (file) {
+        const [body, type] = file;
+        const cache = path.startsWith("/assets/")
+          ? "public, max-age=31536000, immutable"
+          : "no-cache";
+        return new Response(request.method === "HEAD" ? null : body, {
+          headers: { "Content-Type": type, "Cache-Control": cache },
+        });
+      }
     }
 
     return notFound();
