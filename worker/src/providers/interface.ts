@@ -9,5 +9,9 @@ export interface LLMProvider {
    * Send a system prompt and conversation history to the model.
    * Returns the raw text completion (expected to be JSON).
    */
-  complete(systemPrompt: string, history: ConversationTurn[]): Promise<string>;
+  complete(
+    systemPrompt: string,
+    history: ConversationTurn[],
+    signal?: AbortSignal
+  ): Promise<string>;
 }

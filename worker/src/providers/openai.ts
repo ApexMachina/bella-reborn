@@ -14,7 +14,11 @@ export class OpenAIProvider implements LLMProvider {
     this.model = model;
   }
 
-  async complete(systemPrompt: string, history: ConversationTurn[]): Promise<string> {
+  async complete(
+    systemPrompt: string,
+    history: ConversationTurn[],
+    signal?: AbortSignal
+  ): Promise<string> {
     const messages: { role: string; content: string }[] = [
       { role: "system", content: systemPrompt },
     ];
@@ -32,6 +36,7 @@ export class OpenAIProvider implements LLMProvider {
         "Content-Type": "application/json",
         Authorization: `Bearer ${this.apiKey}`,
       },
+      signal,
       body: JSON.stringify({
         model: this.model,
         messages,

@@ -23,7 +23,8 @@ export type CallEvent =
   | { type: "TURN_OK"; response: TurnResponse }
   | { type: "TURN_ERROR" }
   | { type: "CALL_AGAIN" }
-  | { type: "HANG_UP" };
+  | { type: "HANG_UP" }
+  | { type: "INTERRUPTED" };
 
 // ---------------------------------------------------------------------------
 // LLM contract

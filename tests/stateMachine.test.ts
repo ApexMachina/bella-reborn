@@ -89,6 +89,10 @@ describe("legal transitions", () => {
     expect(transition("thinking", { type: "HANG_UP" })).toBe("ended");
   });
 
+  it("thinking → listening on INTERRUPTED", () => {
+    expect(transition("thinking", { type: "INTERRUPTED" })).toBe("listening");
+  });
+
   it("speaking → listening on SPEECH_END (default)", () => {
     expect(transition("speaking", { type: "SPEECH_END" })).toBe("listening");
   });
@@ -103,6 +107,10 @@ describe("legal transitions", () => {
 
   it("speaking → ended on HANG_UP", () => {
     expect(transition("speaking", { type: "HANG_UP" })).toBe("ended");
+  });
+
+  it("speaking → listening on INTERRUPTED", () => {
+    expect(transition("speaking", { type: "INTERRUPTED" })).toBe("listening");
   });
 
   it("confirming → speaking on SPEECH_RESULT (yes)", () => {
@@ -123,6 +131,10 @@ describe("legal transitions", () => {
 
   it("confirming → ended on HANG_UP", () => {
     expect(transition("confirming", { type: "HANG_UP" })).toBe("ended");
+  });
+
+  it("confirming → listening on INTERRUPTED", () => {
+    expect(transition("confirming", { type: "INTERRUPTED" })).toBe("listening");
   });
 
   it("ended → idle on CALL_AGAIN", () => {
@@ -174,6 +186,10 @@ describe("illegal transitions throw", () => {
   it("ended + TURN_OK throws", () => {
     expect(() => transition("ended", { type: "TURN_OK", response: mockOkResponse })).toThrow();
   });
+
+  it("idle + INTERRUPTED throws", () => {
+    expect(() => transition("idle", { type: "INTERRUPTED" })).toThrow();
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -214,6 +230,7 @@ function legalEventsFor(state: CallState): fc.Arbitrary<CallEvent> {
         fc.constant({ type: "TURN_OK", response: mockEndResponse } as CallEvent),
         fc.constant({ type: "TURN_OK", response: mockConfirmResponse } as CallEvent),
         fc.constant({ type: "TURN_ERROR" } as CallEvent),
+        fc.constant({ type: "INTERRUPTED" } as CallEvent),
         fc.constant({ type: "HANG_UP" } as CallEvent)
       );
     case "speaking":
@@ -221,6 +238,7 @@ function legalEventsFor(state: CallState): fc.Arbitrary<CallEvent> {
         fc.constant({ type: "SPEECH_END" } as CallEvent),
         fc.constant({ type: "SPEECH_END", next: "listening" } as CallEvent),
         fc.constant({ type: "SPEECH_END", next: "ended" } as CallEvent),
+        fc.constant({ type: "INTERRUPTED" } as CallEvent),
         fc.constant({ type: "HANG_UP" } as CallEvent)
       );
     case "confirming":
@@ -228,6 +246,7 @@ function legalEventsFor(state: CallState): fc.Arbitrary<CallEvent> {
         fc.string({ minLength: 1 }).map((t) => ({ type: "SPEECH_RESULT", text: t } as CallEvent)),
         fc.constant({ type: "SILENCE_TIMEOUT", attempt: 1 } as CallEvent),
         fc.constant({ type: "SILENCE_TIMEOUT", attempt: 2 } as CallEvent),
+        fc.constant({ type: "INTERRUPTED" } as CallEvent),
         fc.constant({ type: "HANG_UP" } as CallEvent)
       );
     case "ended":

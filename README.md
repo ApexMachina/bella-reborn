@@ -71,8 +71,9 @@ VITE_WORKER_URL=http://localhost:8787 npm run dev
 ### Running tests
 
 ```bash
-npm test          # vitest run (all 126 tests)
+npm test          # vitest run
 npm run test:watch
+npm run sim:call  # print a simulated phone call (no Twilio account)
 ```
 
 ---
@@ -86,8 +87,53 @@ npm run test:watch
 | `OPENAI_API_KEY` | Worker secret | Required when `LLM_PROVIDER=openai` |
 | `ANTHROPIC_API_KEY` | Worker secret | Required when `LLM_PROVIDER=anthropic` |
 | `GEMINI_API_KEY` | Worker secret | Required when `LLM_PROVIDER=gemini` |
+| `TWILIO_AUTH_TOKEN` | Worker secret | Validates the voice webhook and the Conversation Relay WebSocket handshake. Required before a real call is accepted. |
+| `PUBLIC_BASE_URL` | Worker var | Public `https` origin Twilio requests, with no path and no trailing slash. Used to build the `wss://` socket URL and to check signatures. |
+| `BELLA_SHOP_NAME` | Worker var | Shop name spoken on a phone call. Defaults to "the shop". |
+| `BELLA_SHOP_HOURS` | Worker var | Hours told to the model. Defaults to "during business hours". |
+| `BELLA_SHOP_SERVICES` | Worker var | Comma-separated services. |
+| `BELLA_SHOP_GREETING` | Worker var | Opening line. Defaults to "Thank you for calling!". |
 
-Set Worker secrets in production with `wrangler secret put OPENAI_API_KEY`. Never commit keys to the repo.
+Set Worker secrets in production with `wrangler secret put OPENAI_API_KEY`. Never commit keys to the repo. Phone-call placeholders live in `worker/.dev.vars.example`.
+
+---
+
+## Phone calls (Twilio Conversation Relay)
+
+A phone call uses the same turn contract and the same 8-state machine as the browser. Twilio plays speech-to-text and text-to-speech. Bella's Worker accepts the call, runs `executeTurn`, and streams her reply back as text tokens. When she is confirming a callback number she reads the digits one at a time. When the call ends, the owner message card (name, callback number, reason, urgency, suggested reply) is stored for `GET /owner`.
+
+This path is local until a Twilio account exists. Nothing here places a call or changes a live number.
+
+### Simulate a call
+
+```bash
+npm test
+npm run sim:call
+```
+
+`sim:call` prints setup, a caller prompt, streamed text tokens, and an interrupt. The suite also walks a full scripted call: number read-back, then the owner card.
+
+### Run the Worker locally
+
+```bash
+cp worker/.dev.vars.example worker/.dev.vars
+# Put a placeholder in TWILIO_AUTH_TOKEN. Do not commit .dev.vars.
+cd worker && npx wrangler dev
+```
+
+- Voice webhook: `POST /api/voice`
+- Socket: `wss://<host>/api/voice/relay/<id>` (the webhook returns this URL)
+- Owner cards: `http://127.0.0.1:8787/owner`
+
+### Point a Twilio number at it later
+
+When an account is available (Conversation Relay is not on trial accounts):
+
+1. Deploy is a separate step. This branch does not deploy.
+2. Set `TWILIO_AUTH_TOKEN` and `PUBLIC_BASE_URL` on the Worker.
+3. In the Twilio console, set the number's voice webhook to `POST https://<PUBLIC_BASE_URL>/api/voice`.
+
+The spike notes on duration, CPU, and hibernation are in [docs/spike-conversation-relay.md](docs/spike-conversation-relay.md). The call flow is in [docs/voice-relay.md](docs/voice-relay.md).
 
 ---
 
@@ -131,12 +177,14 @@ bella-reborn/
 ├── worker/           Cloudflare Worker
 │   └── src/
 │       ├── providers/ LLM provider interface + OpenAI, Anthropic, Gemini, Mock
+│       ├── relay/     Conversation Relay session, TwiML, signature, owner inbox
 │       ├── index.ts   Routing, CORS, provider selection
-│       ├── turn.ts    POST /api/turn handler
+│       ├── turn.ts    POST /api/turn and executeTurn
 │       ├── validator.ts JSON validation + retry
 │       └── systemPrompt.ts System prompt builder
 ├── shared/           Types and JSON Schema shared between frontend and Worker
 ├── tests/            Vitest unit + property-based tests
+├── docs/             Phone-path architecture and the Conversation Relay spike
 └── .kiro/            Specs, steering docs, agent hooks
 ```
 

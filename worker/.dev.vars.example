@@ -7,3 +7,12 @@ LLM_PROVIDER=openai
 # OPENAI_API_KEY=sk-...
 # ANTHROPIC_API_KEY=sk-ant-...
 # GEMINI_API_KEY=AIza...
+
+# Phone path. Leave the token blank until a Twilio account exists.
+# PUBLIC_BASE_URL is the https origin Twilio calls, with no path and no trailing slash.
+# TWILIO_AUTH_TOKEN=
+# PUBLIC_BASE_URL=https://your-worker.example.workers.dev
+# BELLA_SHOP_NAME=the shop
+# BELLA_SHOP_HOURS=during business hours
+# BELLA_SHOP_SERVICES=oil change, brakes
+# BELLA_SHOP_GREETING=Thank you for calling!

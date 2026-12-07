@@ -14,7 +14,11 @@ export class AnthropicProvider implements LLMProvider {
     this.model = model;
   }
 
-  async complete(systemPrompt: string, history: ConversationTurn[]): Promise<string> {
+  async complete(
+    systemPrompt: string,
+    history: ConversationTurn[],
+    signal?: AbortSignal
+  ): Promise<string> {
     const messages: { role: string; content: string }[] = [];
 
     for (const turn of history) {
@@ -36,6 +40,7 @@ export class AnthropicProvider implements LLMProvider {
         "x-api-key": this.apiKey,
         "anthropic-version": "2023-06-01",
       },
+      signal,
       body: JSON.stringify({
         model: this.model,
         system: systemPrompt,
