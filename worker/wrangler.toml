@@ -10,3 +10,18 @@ compatibility_flags = ["nodejs_compat"]
 LLM_PROVIDER = "gemini"
 # Set real keys in .dev.vars (local) or Worker secrets (production):
 # OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY
+# Phone path (no secrets here): TWILIO_AUTH_TOKEN, PUBLIC_BASE_URL,
+# BELLA_SHOP_NAME, BELLA_SHOP_HOURS, BELLA_SHOP_SERVICES, BELLA_SHOP_GREETING.
+# See worker/.dev.vars.example and docs/voice-relay.md.
+
+# One SQLite Durable Object per phone call, plus one inbox for message cards.
+# SQLite is the free-plan backend. This file does not deploy anything.
+[durable_objects]
+bindings = [
+  { name = "RELAY_ROOM", class_name = "RelayRoom" },
+  { name = "RELAY_INBOX", class_name = "RelayInbox" }
+]
+
+[[migrations]]
+tag = "v1-conversation-relay"
+new_sqlite_classes = ["RelayRoom", "RelayInbox"]

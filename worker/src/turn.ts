@@ -3,6 +3,82 @@ import type { TurnRequest, TurnResponse, ConversationTurn } from "../../shared/t
 import { buildSystemPrompt } from "./systemPrompt";
 import { parseTurnResponse, ParseError } from "./validator";
 
+export type TurnResult =
+  | { ok: true; response: TurnResponse }
+  | { ok: false; status: number; error: string; detail: string };
+
+/**
+ * The shared brain for POST /api/turn and the phone path.
+ * Pass an AbortSignal so a Conversation Relay interrupt can cancel the
+ * provider call and skip the retry.
+ */
+export async function executeTurn(
+  req: TurnRequest,
+  provider: LLMProvider,
+  signal?: AbortSignal
+): Promise<TurnResult> {
+  if (signal?.aborted) return cancelled();
+
+  const systemPrompt = buildSystemPrompt(req.shopConfig);
+  const history: ConversationTurn[] = [
+    ...req.history,
+    { role: "caller", text: req.callerUtterance },
+  ];
+
+  let raw: string;
+  try {
+    raw = await provider.complete(systemPrompt, history, signal);
+  } catch (e) {
+    if (signal?.aborted || isAbortError(e)) return cancelled();
+    return {
+      ok: false,
+      status: 503,
+      error: "unavailable",
+      detail: `LLM provider unreachable: ${(e as Error).message}`,
+    };
+  }
+  if (signal?.aborted) return cancelled();
+
+  try {
+    return { ok: true, response: parseTurnResponse(raw) };
+  } catch (firstErr) {
+    if (!(firstErr instanceof ParseError)) {
+      return { ok: false, status: 500, error: "provider_error", detail: "Unexpected error parsing LLM response" };
+    }
+  }
+
+  if (signal?.aborted) return cancelled();
+
+  const retryHistory: ConversationTurn[] = [
+    ...history,
+    { role: "bella", text: raw },
+    {
+      role: "caller",
+      text: "Your last response was not valid JSON matching the schema. Try again.",
+    },
+  ];
+
+  let rawRetry: string;
+  try {
+    rawRetry = await provider.complete(systemPrompt, retryHistory, signal);
+  } catch (e) {
+    if (signal?.aborted || isAbortError(e)) return cancelled();
+    return {
+      ok: false,
+      status: 503,
+      error: "unavailable",
+      detail: `LLM provider unreachable on retry: ${(e as Error).message}`,
+    };
+  }
+  if (signal?.aborted) return cancelled();
+
+  try {
+    return { ok: true, response: parseTurnResponse(rawRetry) };
+  } catch {
+    return { ok: false, status: 422, error: "parse_failure", detail: "LLM output invalid after retry" };
+  }
+}
+
 /**
  * Handles POST /api/turn.
  *
@@ -17,9 +93,6 @@ export async function handleTurn(
   request: Request,
   provider: LLMProvider
 ): Promise<Response> {
-  // -------------------------------------------------------------------------
-  // 1. Parse request body
-  // -------------------------------------------------------------------------
   let body: unknown;
   try {
     body = await request.json();
@@ -31,74 +104,18 @@ export async function handleTurn(
     return errorResponse(400, "bad_request", "Request body does not match TurnRequest schema");
   }
 
-  const req = body as TurnRequest;
-
-  // -------------------------------------------------------------------------
-  // 2. Build system prompt
-  // -------------------------------------------------------------------------
-  const systemPrompt = buildSystemPrompt(req.shopConfig);
-
-  // -------------------------------------------------------------------------
-  // 3. Build conversation history for the LLM
-  //    Append the latest caller utterance as the last user turn.
-  // -------------------------------------------------------------------------
-  const history: ConversationTurn[] = [
-    ...req.history,
-    { role: "caller", text: req.callerUtterance },
-  ];
-
-  // -------------------------------------------------------------------------
-  // 4. Call LLM provider (with one retry on parse failure)
-  // -------------------------------------------------------------------------
-  let raw: string;
-  try {
-    raw = await provider.complete(systemPrompt, history);
-  } catch (e) {
-    return errorResponse(503, "unavailable", `LLM provider unreachable: ${(e as Error).message}`);
-  }
-
-  // First parse attempt.
-  let turnResponse: TurnResponse;
-  try {
-    turnResponse = parseTurnResponse(raw);
-  } catch (firstErr) {
-    if (!(firstErr instanceof ParseError)) {
-      return errorResponse(500, "provider_error", "Unexpected error parsing LLM response");
-    }
-
-    // Retry: tell the model its last response was invalid.
-    const retryHistory: ConversationTurn[] = [
-      ...history,
-      { role: "bella", text: raw }, // the bad output
-      {
-        role: "caller",
-        text: "Your last response was not valid JSON matching the schema. Try again.",
-      },
-    ];
-
-    let rawRetry: string;
-    try {
-      rawRetry = await provider.complete(systemPrompt, retryHistory);
-    } catch (e) {
-      return errorResponse(503, "unavailable", `LLM provider unreachable on retry: ${(e as Error).message}`);
-    }
-
-    try {
-      turnResponse = parseTurnResponse(rawRetry);
-    } catch {
-      return errorResponse(422, "parse_failure", "LLM output invalid after retry");
-    }
-  }
-
-  // -------------------------------------------------------------------------
-  // 5. Return success
-  // -------------------------------------------------------------------------
-  return jsonResponse(200, turnResponse);
+  const result = await executeTurn(body, provider);
+  if (!result.ok) return errorResponse(result.status, result.error, result.detail);
+  return jsonResponse(200, result.response);
 }
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
+function cancelled(): TurnResult {
+  return { ok: false, status: 499, error: "cancelled", detail: "Turn cancelled" };
+}
+
+function isAbortError(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "name" in error && (error as { name: string }).name === "AbortError";
+}
 
 function isTurnRequest(value: unknown): value is TurnRequest {
   if (typeof value !== "object" || value === null) return false;

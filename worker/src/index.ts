@@ -3,9 +3,13 @@
  *
  * Routes:
  *   OPTIONS *            → CORS pre-flight (200)
- *   POST   /api/turn     → handleTurn
- *   GET    /, /assets/*  → embedded frontend (static.generated.ts)
- *   *                    → 404
+ *   POST   /api/turn          → handleTurn
+ *   POST   /api/voice         → Conversation Relay TwiML
+ *   GET    /api/voice/relay/* → WebSocket upgrade, forwarded to RelayRoom
+ *   GET    /owner             → phone-call message cards
+ *   GET    /api/messages      → those cards as JSON
+ *   GET    /, /assets/*       → embedded frontend (static.generated.ts)
+ *   *                         → 404
  *
  * Provider selection (LLM_PROVIDER env var):
  *   "openai"    → OpenAIProvider    (requires OPENAI_API_KEY)
@@ -16,19 +20,14 @@
 
 import { handleTurn } from "./turn";
 import type { LLMProvider } from "./providers/interface";
-import { MockProvider } from "./providers/mock";
-import { OpenAIProvider } from "./providers/openai";
-import { AnthropicProvider } from "./providers/anthropic";
-import { GeminiProvider } from "./providers/gemini";
+import { selectProvider } from "./providers/select";
 import { STATIC_FILES } from "./static.generated";
+import type { Env } from "./env";
+import { authorizeRelay, handleVoiceWebhook, relaySessionId } from "./relay/voice";
+import { RelayRoom } from "./relay/room";
+import { RelayInbox } from "./relay/inboxObject";
 
-// Cloudflare Worker environment bindings.
-interface Env {
-  LLM_PROVIDER?: string;
-  OPENAI_API_KEY?: string;
-  ANTHROPIC_API_KEY?: string;
-  GEMINI_API_KEY?: string;
-}
+export { RelayRoom, RelayInbox };
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -48,31 +47,6 @@ function notFound(): Response {
   });
 }
 
-function selectProvider(env: Env): LLMProvider {
-  const name = (env.LLM_PROVIDER ?? "mock").toLowerCase();
-
-  switch (name) {
-    case "openai": {
-      const key = env.OPENAI_API_KEY;
-      if (!key) throw new Error("OPENAI_API_KEY is not set");
-      return new OpenAIProvider(key);
-    }
-    case "anthropic": {
-      const key = env.ANTHROPIC_API_KEY;
-      if (!key) throw new Error("ANTHROPIC_API_KEY is not set");
-      return new AnthropicProvider(key);
-    }
-    case "gemini": {
-      const key = env.GEMINI_API_KEY;
-      if (!key) throw new Error("GEMINI_API_KEY is not set");
-      return new GeminiProvider(key);
-    }
-    case "mock":
-    default:
-      return new MockProvider();
-  }
-}
-
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -80,6 +54,18 @@ export default {
     // Handle CORS pre-flight for all routes.
     if (request.method === "OPTIONS") {
       return corsPreFlight();
+    }
+
+    if (url.pathname === "/api/voice") {
+      return handleVoiceWebhook(request, env);
+    }
+
+    if (url.pathname.startsWith("/api/voice/relay/")) {
+      return handleRelay(request, env);
+    }
+
+    if (url.pathname === "/owner" || url.pathname === "/api/messages") {
+      return handleInbox(request, env);
     }
 
     // POST /api/turn
@@ -117,3 +103,38 @@ export default {
     return notFound();
   },
 };
+
+async function handleRelay(request: Request, env: Env): Promise<Response> {
+  const denied = await authorizeRelay(request, env);
+  if (denied) return denied;
+  const upgrade = request.headers.get("Upgrade");
+  if (!upgrade || upgrade.toLowerCase() !== "websocket") {
+    return new Response("Expected WebSocket", { status: 426 });
+  }
+  if (!env.RELAY_ROOM) {
+    return new Response("RELAY_ROOM binding is not configured", { status: 503 });
+  }
+  const sessionId = relaySessionId(new URL(request.url).pathname);
+  if (!sessionId) return notFound();
+  try {
+    selectProvider(env);
+  } catch (e) {
+    return new Response(JSON.stringify({ error: "provider_error", detail: (e as Error).message }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+  const stub = env.RELAY_ROOM.get(env.RELAY_ROOM.idFromName(sessionId));
+  return stub.fetch(request);
+}
+
+function handleInbox(request: Request, env: Env): Promise<Response> | Response {
+  if (!env.RELAY_INBOX) {
+    return new Response("RELAY_INBOX binding is not configured", { status: 503 });
+  }
+  if (request.method !== "GET") {
+    return new Response("Method not allowed", { status: 405 });
+  }
+  const stub = env.RELAY_INBOX.get(env.RELAY_INBOX.idFromName("owner"));
+  return stub.fetch(request);
+}

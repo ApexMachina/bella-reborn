@@ -6,6 +6,9 @@ export type { CallState, CallEvent };
  * Pure state transition function.
  * Has no side effects — all side effects live in callController.ts.
  * Throws an Error on illegal transitions.
+ *
+ * INTERRUPTED is the phone-path barge-in. thinking, speaking, and confirming
+ * return to listening. The browser speech events are unchanged.
  */
 export function transition(state: CallState, event: CallEvent): CallState {
   switch (state) {
@@ -40,6 +43,7 @@ export function transition(state: CallState, event: CallEvent): CallState {
         return "speaking";
       }
       if (event.type === "TURN_ERROR") return "speaking"; // canned "say again"
+      if (event.type === "INTERRUPTED") return "listening";
       if (event.type === "HANG_UP") return "ended";
       break;
 
@@ -48,10 +52,12 @@ export function transition(state: CallState, event: CallEvent): CallState {
         if (event.next === "ended") return "ended";
         return "listening";
       }
+      if (event.type === "INTERRUPTED") return "listening";
       if (event.type === "HANG_UP") return "ended";
       break;
 
     case "confirming":
+      if (event.type === "INTERRUPTED") return "listening";
       if (event.type === "SPEECH_RESULT") {
         // Distinguish "yes" from "no / correction" in callController;
         // the state machine simply returns speaking on any result.

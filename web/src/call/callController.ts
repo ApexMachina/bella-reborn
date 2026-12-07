@@ -12,6 +12,7 @@
  */
 
 import { transition } from "./stateMachine";
+import { buildSpokenGreeting } from "../../../shared/greeting";
 import { createSpeechIn } from "./speechIn";
 import { createSpeechOut } from "./speechOut";
 import { postTurn } from "./apiClient";
@@ -172,8 +173,7 @@ export function createCallController(options: CallControllerOptions = {}): CallC
         break;
 
       case "greeting": {
-        const greeting = shopConfig.greeting || "Thank you for calling!";
-        const bellaText = `${greeting} I'm Bella, the AI receptionist for ${shopConfig.name}. How can I help you today?`;
+        const bellaText = buildSpokenGreeting(shopConfig);
         // Record the greeting so the LLM knows it has already greeted the caller.
         history.push({ role: "bella", text: bellaText });
         await bellaSpeak(bellaText);

@@ -13,6 +13,7 @@
     "build": "vite build --config web/vite.config.ts",
     "test": "vitest run",
     "test:watch": "vitest",
+    "sim:call": "SIM_CALL=1 vitest run tests/conversationRelay.test.ts --reporter=verbose",
     "build:worker": "VITE_WORKER_URL=/api/turn vite build --config web/vite.config.ts && node scripts/embed-static.mjs",
     "deploy": "npm run build:worker && cd worker && wrangler deploy"
   },

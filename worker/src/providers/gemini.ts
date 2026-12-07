@@ -16,7 +16,11 @@ export class GeminiProvider implements LLMProvider {
     this.model = model;
   }
 
-  async complete(systemPrompt: string, history: ConversationTurn[]): Promise<string> {
+  async complete(
+    systemPrompt: string,
+    history: ConversationTurn[],
+    signal?: AbortSignal
+  ): Promise<string> {
     // Gemini uses a contents array; system instruction is separate.
     const contents: { role: string; parts: { text: string }[] }[] = [];
 
@@ -37,6 +41,7 @@ export class GeminiProvider implements LLMProvider {
     const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": this.apiKey },
+      signal,
       body: JSON.stringify({
         systemInstruction: {
           parts: [{ text: systemPrompt }],

@@ -51,7 +51,14 @@ const SCRIPT: ScriptStep[] = [
 export class MockProvider implements LLMProvider {
   private stepIndex = 0;
 
-  async complete(_systemPrompt: string, history: ConversationTurn[]): Promise<string> {
+  async complete(
+    _systemPrompt: string,
+    history: ConversationTurn[],
+    signal?: AbortSignal
+  ): Promise<string> {
+    if (signal?.aborted) {
+      throw new DOMException("The operation was aborted", "AbortError");
+    }
     // Advance based on how many Bella turns have already been spoken.
     const bellaTurns = history.filter((t) => t.role === "bella").length;
     const idx = Math.min(bellaTurns, SCRIPT.length - 1);
